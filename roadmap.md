@@ -1,6 +1,6 @@
 # Thomnail – Roadmap
 
-Stand: 20. Dezember 2026, Version 1.7.0 (veröffentlicht am 24. Oktober 2026)
+Stand: 20. Dezember 2026, Version 1.7.1 (zuletzt auf GitHub veröffentlicht: 1.7.0)
 
 Ziel: macOS-App, die Videos in einem Ordner mit einem Frame aus dem Video als
 Finder-Icon versieht. Die Position des Frames ist wählbar (Standard: Videomitte).
@@ -31,7 +31,7 @@ Architektur, Projektstruktur und Build-Anleitung stehen im
 - [x] 12 Videoformate (1.7.0)
 - [x] Frame-Position von 1 bis 99 % wählbar
 - [x] Icons mit 512 × 512 Pixeln und transparentem Rand (1.5.0)
-- [x] Dateien mit vorhandenem Icon überspringen
+- [x] Bereits verarbeitete Dateien überspringen, passend zur Frame-Position (1.7.1)
 - [x] Laufenden Job abbrechen (1.7.0)
 - [x] FFmpeg automatisch finden oder Pfad selbst festlegen
 

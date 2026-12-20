@@ -7,7 +7,7 @@ pub const SUPPORTS_ICONS: bool = cfg!(target_os = "macos");
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(target_os = "macos")]
-pub use macos::{has_custom_icon, set_icon};
+pub use macos::{has_custom_icon, icon_frame, remember_icon_frame, set_icon};
 
 pub fn ensure_supported() -> Result<(), AppError> {
     if SUPPORTS_ICONS {
@@ -21,6 +21,12 @@ pub fn ensure_supported() -> Result<(), AppError> {
 pub fn has_custom_icon(_path: &Path) -> bool {
     false
 }
+#[cfg(not(target_os = "macos"))]
+pub fn icon_frame(_path: &Path) -> Option<String> {
+    None
+}
+#[cfg(not(target_os = "macos"))]
+pub fn remember_icon_frame(_path: &Path, _frame: &str) {}
 #[cfg(not(target_os = "macos"))]
 pub fn set_icon(_helper: &Path, _video: &Path, _image: &Path) -> Result<(), AppError> {
     ensure_supported()

@@ -89,6 +89,7 @@ fn process(
     };
     // RAII cleans up every generated image, including failed extractions.
     let temporary = tempfile::tempdir().map_err(AppError::wrap("tempFolder"))?;
+    let frame = settings.frame_position.trim().trim_end_matches('%');
     for (index, file) in files.iter().enumerate() {
         // Checked between files: a single file never takes long, and stopping
         // FFmpeg halfway would only leave a half-written temporary image.
@@ -96,7 +97,11 @@ fn process(
             summary.cancelled = true;
             break;
         }
-        if settings.skip_processed && platform::has_custom_icon(file) {
+        // An icon from another or unknown frame position counts as outdated.
+        if settings.skip_processed
+            && platform::has_custom_icon(file)
+            && platform::icon_frame(file).as_deref() == Some(frame)
+        {
             summary.skipped += 1;
             progress(index, "skipped", None);
             continue;
@@ -108,6 +113,7 @@ fn process(
         let _ = std::fs::remove_file(&image);
         match result {
             Ok(()) => {
+                platform::remember_icon_frame(file, frame);
                 summary.success += 1;
                 progress(index, "done", None);
             }
@@ -323,6 +329,24 @@ mod tests {
                 .skipped,
             1
         );
+        // Another frame position replaces the icon once, then skips again.
+        let moved = Settings { frame_position: "30%".into(), ..settings.clone() };
+        let rerun = |settings: &Settings| {
+            let result = process(directory.path(), settings, &helper, &RUN, |_| {}).unwrap();
+            (result.success, result.skipped)
+        };
+        assert_eq!(rerun(&moved), (1, 0));
+        assert_eq!(rerun(&moved), (0, 1));
+        // Icons from earlier versions carry no position and are refreshed once.
+        video::checked_output(
+            video::command("/usr/bin/xattr").args(["-d", "io.github.tomplaysnow.thomnail.frame"]).arg(&video),
+            "xattr",
+        )
+        .unwrap();
+        assert!(platform::has_custom_icon(&video));
+        assert_eq!(rerun(&settings), (1, 0));
+        assert_eq!(rerun(&settings), (0, 1));
+        assert_eq!(std::fs::read(&video).unwrap(), original);
         std::fs::write(directory.path().join("broken.mov"), b"bad video").unwrap();
         let failed = process(directory.path(), &settings, &helper, &RUN, |_| {}).unwrap();
         assert_eq!((failed.success, failed.skipped, failed.total), (0, 1, 2));

@@ -14,14 +14,15 @@ position of the frame and click **Set icons**. Thomnail extracts that frame from
 video with FFmpeg and sets it as the file's Finder icon. The video data itself stays
 unchanged.
 
-Version **1.7.0** is built with **Tauri 2, Rust and React/TypeScript**. It uses the
+Version **1.7.1** is built with **Tauri 2, Rust and React/TypeScript**. It uses the
 system WebView and does not bundle Chromium or Node.js.
 
 ## Features
 
 - Choose a folder in a dialog or by drag and drop
 - Pick the frame position between 1 and 99 % of each video (default: 50 %)
-- Optionally include subfolders and skip files that already have a custom icon
+- Optionally include subfolders and skip files that already have an icon from the
+  chosen frame position
 - Progress, clear per-file error messages with technical details, and a summary
 - Cancel a running job; the current file is finished, the rest stays untouched
 - Sharp 512 × 512 icons with transparent padding, so landscape and portrait videos
@@ -51,11 +52,12 @@ Intel Mac, build the app yourself (see below).
 1. Choose a video folder or drag it into the window.
 2. Use **Frame at … %** to set where in each video the preview image is taken.
 3. Optionally open Settings (gear icon) for language, subfolders and skipping files
-   that already have an icon.
+   that were already processed at the same frame position.
 4. Click **Set icons** and follow the progress. **Cancel** stops after the current file.
 
-Existing icons are only regenerated when **Skip files that were already processed**
-is off, for example to upgrade older icons to 512 pixels.
+With **Skip files that were already processed** on, a file is skipped only if Thomnail
+already set its icon at the chosen frame position. Other icons are replaced, including
+icons set by hand or by version 1.7.0 and earlier, because their position is unknown.
 
 To remove an icon: select the file in Finder → `⌘ I` → click the small icon at the
 top left → `⌫`.
@@ -93,8 +95,9 @@ React/TypeScript → Tauri commands → Rust
 ```
 
 The video data stays unchanged. The custom Finder icon is stored in macOS metadata
-(resource fork and FinderInfo); the `kHasCustomIcon` flag is used to detect files that
-were already processed. File systems and network shares must support this metadata,
+(resource fork and FinderInfo). The `kHasCustomIcon` flag and the extended attribute
+`io.github.tomplaysnow.thomnail.frame`, which stores the frame position, are used to
+detect files that were already processed. File systems and network shares must support this metadata,
 and it can be lost when files are copied.
 
 ## Platforms
@@ -140,7 +143,7 @@ For a ZIP to share:
 npm run make
 ```
 
-Result: `out/tauri/Thomnail-darwin-<arch>-1.7.0.zip`.
+Result: `out/tauri/Thomnail-darwin-<arch>-1.7.1.zip`.
 
 Local builds are ad-hoc signed. Developer ID signing and notarization for public
 distribution have to be set up separately.
@@ -216,6 +219,11 @@ SVG. The icon license and the Aurora adaptation are documented in
 [`resources/ICON-LICENSE.md`](resources/ICON-LICENSE.md).
 
 ## Changelog
+
+### 1.7.1
+
+- Skipping processed files now respects the frame position: choosing another position
+  updates existing icons instead of skipping them
 
 ### 1.7.0
 
